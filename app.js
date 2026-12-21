@@ -1407,7 +1407,7 @@ listCSS.textContent+=`@media print{#list.l-hide-export-converter [data-list-expo
 #list .l-compact-exposure-grid{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));min-width:0;min-height:0;overflow:hidden;font-size:var(--exposure-size,10px)}
 #list .l-compact-exposure-line{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;overflow:hidden}
 #list .l-compact-exposure-ink{display:flex;align-items:center;justify-content:space-evenly;flex:none;width:max-content;max-width:none;gap:.45em;font-size:inherit;font-weight:500;line-height:1.15;white-space:nowrap}
-#list .l-sheet .l-cell>span[data-sheet-text="field:20"]{white-space:pre-line!important}#list .l-custom-setting-item[data-setting-id="iso"] .l-compact-text,#list .l-compact-exposure-entry .l-compact-text:last-child{white-space:pre-line!important}#list .l-compact-exposure-entry{display:flex;align-items:baseline;gap:.13em;flex:none;white-space:nowrap}
+#list .l-sheet .l-cell>span[data-sheet-text="field:20"]{white-space:pre-line!important}#list .l-sheet .l-cell>span[data-sheet-text="field:20"]:is(.l-iso-stacked){line-height:1!important;align-content:center;overflow:hidden;min-height:0}#list .l-custom-setting-item[data-setting-id="iso"] .l-compact-text,#list .l-compact-exposure-entry .l-compact-text:last-child{white-space:pre-line!important}#list .l-compact-exposure-entry{display:flex;align-items:baseline;gap:.13em;flex:none;white-space:nowrap}
 #list .l-compact-exposure-entry .l-compact-text:first-child{color:#45646d;font-weight:600}
 @media(max-width:480px){#list .l-compact-table.l-compact-has-exposure .l-cells{grid-template-columns:minmax(0,10fr) minmax(0,12fr) minmax(0,16fr) minmax(0,31fr) minmax(0,31fr)}#list .l-compact-exposure-grid{font-size:var(--exposure-size,10px)}}
 @media print{#list .l-record:has(.l-compact-table) .l-head{display:none!important}}
@@ -2340,11 +2340,13 @@ function fitSingleSheet(host){
   el.style.removeProperty('font-size');
   const runs=[...el.querySelectorAll('.l-format-run[data-sheet-size]')];
   for(const run of runs)run.style.fontSize=run.dataset.sheetSize+'px';
+  const stacked=el.matches('.l-cell>span[data-sheet-text="field:20"]')&&el.textContent.includes('\n');el.classList.toggle('l-iso-stacked',stacked);if(stacked){el.style.height='';el.style.maxHeight='';}else if(el.matches('.l-cell>span[data-sheet-text="field:20"]')){el.style.height='';el.style.maxHeight='';}
   const st=getComputedStyle(el),base=parseFloat(st.fontSize)||12,available=el.clientWidth-(parseFloat(st.paddingLeft)||0)-(parseFloat(st.paddingRight)||0)-2;
   if(available<=0||!el.textContent.trim())continue;
   const range=document.createRange();range.selectNodeContents(el);
   const width=()=>range.getBoundingClientRect().width;
   let scale=1;
+  if(stacked){const pad=(parseFloat(st.paddingTop)||0)+(parseFloat(st.paddingBottom)||0),border=(parseFloat(st.borderTopWidth)||0)+(parseFloat(st.borderBottomWidth)||0),probe=el.cloneNode(false);probe.classList.remove('l-iso-stacked');probe.textContent=el.textContent.split('\n').pop()||'0';probe.style.position='absolute';probe.style.visibility='hidden';probe.style.width=el.clientWidth+'px';el.parentElement.append(probe);const h=probe.getBoundingClientRect().height;probe.remove();const content=Math.max(1,h-pad-border);el.style.height=(st.boxSizing==='border-box'?h:content)+'px';el.style.maxHeight=el.style.height;scale=Math.min(1,content/(base*2)*.98);el.style.fontSize=Math.max(.25,base*scale)+'px';for(const run of runs)run.style.fontSize=Math.max(.25,Number(run.dataset.sheetSize)*scale)+'px';}
   for(let n=0;n<6;n++){
    const w=width();if(!Number.isFinite(w)||w<=available+.05)break;
    scale*=Math.min(.99,available/Math.max(1,w)*.99);
