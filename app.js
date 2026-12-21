@@ -1406,9 +1406,9 @@ listCSS.textContent+=`@media print{#list.l-hide-export-converter [data-list-expo
 
 #list .l-compact-exposure-grid{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));min-width:0;min-height:0;overflow:hidden;font-size:var(--exposure-size,10px)}
 #list .l-compact-exposure-line{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;overflow:hidden}
-#list .l-compact-exposure-ink{display:flex;align-items:center;justify-content:flex-start;align-items:center;flex:none;width:max-content;max-width:none;gap:.45em;font-size:inherit;font-weight:500;line-height:1.15;white-space:nowrap}
-#list .l-sheet .l-cell>span[data-sheet-text="field:20"]{white-space:pre-line!important}#list .l-sheet .l-cell>span[data-sheet-text="field:20"]:is(.l-iso-stacked){line-height:1!important;align-content:center;overflow:hidden;min-height:0}#list .l-custom-setting-item[data-setting-id="iso"] .l-compact-text,#list .l-compact-exposure-entry .l-compact-text:last-child{white-space:pre-line!important}#list .l-compact-exposure-entry{display:flex;align-items:center;gap:.13em;flex:none;white-space:nowrap}
-#list .l-compact-exposure-entry .l-compact-text:first-child{color:#45646d;font-weight:600}
+#list .l-compact-exposure-ink{display:flex;align-items:center;justify-content:flex-start;align-items:flex-start;flex:none;width:max-content;max-width:none;gap:.45em;font-size:inherit;font-weight:500;line-height:1.15;white-space:nowrap}
+#list .l-sheet .l-cell>span[data-sheet-text="field:20"]{white-space:pre-line!important}#list .l-sheet .l-cell>span[data-sheet-text="field:20"]:is(.l-iso-stacked){line-height:1!important;align-content:center;overflow:hidden;min-height:0}#list .l-custom-setting-item[data-setting-id="iso"] .l-compact-text,#list .l-compact-exposure-entry .l-compact-text:last-child{white-space:pre-line!important}#list .l-compact-exposure-entry{display:flex;align-items:flex-start;gap:.13em;flex:none;white-space:nowrap}
+#list .l-compact-exposure-entry.l-exposure-resolution{flex-direction:column;gap:0}#list .l-compact-exposure-entry .l-compact-text:first-child{color:#45646d;font-weight:600}
 @media(max-width:480px){#list .l-compact-table.l-compact-has-exposure .l-cells{grid-template-columns:minmax(0,10fr) minmax(0,12fr) minmax(0,16fr) minmax(0,31fr) minmax(0,31fr)}#list .l-compact-exposure-grid{font-size:var(--exposure-size,10px)}}
 @media print{#list .l-record:has(.l-compact-table) .l-head{display:none!important}}
 
@@ -1489,7 +1489,7 @@ html body #list .l-custom-table .l-compact-value .l-compact-ink,html body #list 
 /* Custom list only: shared slot geometry, stable labels and restrained gaps. */
 #list .l-custom-fit[data-custom-fit="setting"],#list .l-custom-fit[data-custom-fit="position"]{padding-inline:clamp(2px,var(--custom-pad),3px)}
 #list .l-custom-fit[data-custom-fit="setting"] .l-custom-inner.l-custom-aligned,#list .l-custom-fit[data-custom-fit="position"] .l-custom-inner.l-custom-aligned{display:grid;justify-content:start;align-items:center;align-content:center;gap:0;letter-spacing:normal}
-#list .l-custom-aligned .l-custom-setting-item,#list .l-custom-aligned .l-custom-position-block{width:max-content;max-width:none;justify-self:start;align-self:center;gap:.24em}#list .l-custom-aligned .l-custom-setting-item{align-self:center;align-items:center}#list .l-custom-aligned .l-custom-setting-item[data-setting-id="iso"] .l-compact-text:last-child{line-height:1.05;text-align:left}
+#list .l-custom-aligned .l-custom-setting-item,#list .l-custom-aligned .l-custom-position-block{width:max-content;max-width:none;justify-self:start;align-self:center;gap:.24em}#list .l-custom-aligned .l-custom-setting-item{align-self:start;align-items:flex-start}#list .l-custom-aligned .l-custom-setting-item[data-setting-id="resolution"]{flex-direction:column;gap:0}#list .l-custom-aligned .l-custom-setting-item[data-setting-id="iso"] .l-compact-text:last-child{line-height:1.05;text-align:left}
 #list .l-custom-fit[data-custom-fit="position"] .l-custom-aligned .l-custom-position-block{align-self:start;align-items:flex-start;margin-top:var(--custom-position-inset,0px);line-height:1.12}
 #list .l-custom-fit[data-custom-fit="position"] .l-custom-position-values .l-custom-shortline{align-items:flex-start;line-height:inherit}
 #list .l-custom-aligned .l-custom-setting-item:not([data-setting-id="resolution"])>.l-custom-label-ink{display:inline-block;min-width:2.2em;flex:none}
@@ -1599,7 +1599,7 @@ function compactExposureFontSize(count){return count<=1?14:count===2?13:count===
 function compactExposureMarkup(items){
   if(!items.length)return '';
   const rows=compactExposureRows(items.map(([key,value])=>[({Sensor:'Sensor/Resolution',F1:'Filter①',F2:'Filter②',F3:'Filter③'})[key]||key,value]));
-  return '<div class="l-cell l-compact-exposure"><small>'+compactFit('<span class="l-compact-text">EXPOSURE</span>')+'</small><div class="l-compact-exposure-grid" style="--exposure-size:'+compactExposureFontSize(items.length)+'px">'+rows.map(row=>'<div class="l-compact-exposure-line" data-exposure-count="'+row.length+'"><div class="l-compact-exposure-ink">'+row.map(([label,value])=>'<div class="l-compact-exposure-entry"'+(label==='Converter'?' data-list-export-section="converter"':'')+' title="'+esc(label+' '+value)+'"><span class="l-compact-text">'+esc(label)+'</span><span class="l-compact-text">'+esc(displayBlank(value))+'</span></div>').join('')+'</div></div>').join('')+'</div></div>';
+  return '<div class="l-cell l-compact-exposure"><small>'+compactFit('<span class="l-compact-text">EXPOSURE</span>')+'</small><div class="l-compact-exposure-grid" style="--exposure-size:'+compactExposureFontSize(items.length)+'px">'+rows.map(row=>'<div class="l-compact-exposure-line" data-exposure-count="'+row.length+'"><div class="l-compact-exposure-ink">'+row.map(([label,value])=>'<div class="l-compact-exposure-entry'+(label==='Sensor/Resolution'?' l-exposure-resolution':'')+'"'+(label==='Converter'?' data-list-export-section="converter"':'')+' title="'+esc(label+' '+value)+'"><span class="l-compact-text">'+esc(label)+'</span><span class="l-compact-text">'+esc(displayBlank(value))+'</span></div>').join('')+'</div></div>').join('')+'</div></div>';
 }
 
 // Independent custom list view. IDs are stable, display names are not storage keys.
@@ -1976,8 +1976,7 @@ function fitCustomAlignedGroup(areas,kind){
   }
   return m;
  }
- let chosen=candidate(false);
- if(hasResolution){const split=candidate(true);if(split.size>chosen.size+.49)chosen=split}
+ let chosen=candidate(hasResolution);
  // Reapply the winning mode after trying alternatives, then distribute spare
  // space in bounded gaps rather than pinning fields to opposite cell edges.
  chosen=measure(chosen.size,chosen.split);
