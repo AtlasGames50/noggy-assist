@@ -1510,7 +1510,7 @@ html body #list .l-custom-table .l-compact-value .l-compact-ink,html body #list 
 #list .l-custom-fit[data-custom-fit="filter"]{justify-content:flex-start}
 #list .l-custom-fit[data-custom-fit="filter"] .l-custom-inner{display:flex;flex-direction:column;align-items:stretch;justify-content:center;white-space:nowrap;text-align:left;line-height:1.05;gap:0}
 #list .l-custom-filter-group{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;min-width:0;min-height:0}
-#list .l-custom-filter-entry{display:flex;align-items:baseline;justify-content:flex-start;gap:.18em;min-height:0;min-width:0;width:100%;white-space:nowrap}
+#list .l-custom-fit .l-custom-inner.l-filter-stacked .l-custom-filter-entry{flex-direction:column;align-items:flex-start;gap:0}#list .l-custom-fit .l-custom-inner:not(.l-filter-stacked) .l-custom-converter-entry{flex-direction:row;align-items:baseline;gap:.18em}#list .l-custom-filter-entry{display:flex;align-items:baseline;justify-content:flex-start;gap:.18em;min-height:0;min-width:0;width:100%;white-space:nowrap}
 #list .l-custom-fit .l-custom-filter-entry .l-compact-text{display:inline-block;white-space:nowrap;font-weight:600;flex:none;line-height:inherit;text-align:left}
 #list .l-custom-fit .l-custom-filter-entry .l-custom-label-ink{font-size:.82em;color:#526e78;font-weight:600}
 #list .l-custom-converter-entry{flex-direction:column;align-items:flex-start;gap:0}
@@ -2034,23 +2034,22 @@ function fitCustomArea(area){
  if(kind==='lens'){fitCustomLens(area,inner,width,height,limit);return}
  if(kind==='filter'){
   const entries=[...inner.querySelectorAll('.l-custom-filter-entry')],filters=entries.filter(x=>!x.classList.contains('l-custom-converter-entry')),converter=inner.querySelector('.l-custom-converter-entry');
-  const lineCount=filters.length+(converter?2:0);
+  const stacked=entries.length<=2,lineCount=entries.length*(stacked?2:1);
+  inner.classList.toggle('l-filter-stacked',stacked);
   inner.style.width=width+'px';inner.style.maxWidth=width+'px';inner.style.height=height+'px';inner.style.gridTemplateRows='';
-  const size=Math.min(14,limit+1,height/Math.max(1,lineCount)/1.08);
+  const size=Math.min(14,limit+1,height/Math.max(1,lineCount)/1.12);
   inner.style.fontSize=size+'px';
   for(const entry of entries){entry.style.fontSize='';for(const span of entry.children){span.style.fontSize='';span.style.width=''}}
-  // Filter labels share one fixed column and font size, regardless of the values.
-  const labels=filters.map(x=>x.firstElementChild);
+  const labels=entries.map(x=>x.firstElementChild);
   let labelWidth=Math.max(0,...labels.map(x=>x.getBoundingClientRect().width));
-  if(labelWidth>width*.56&&labels.length){const labelSize=Math.max(.25,size*.82*width*.56/labelWidth);for(const label of labels)fitFullText(label,labelSize,width*.56);labelWidth=Math.max(...labels.map(x=>x.getBoundingClientRect().width))}
-  for(const label of labels)label.style.width=Math.ceil(labelWidth)+'px';
-  // Fit each value independently; the left edge of every row remains fixed.
+  if(!stacked&&labelWidth>width*.56&&labels.length){const labelSize=Math.max(.25,size*.82*width*.56/labelWidth);for(const label of labels)fitFullText(label,labelSize,width*.56);labelWidth=Math.max(...labels.map(x=>x.getBoundingClientRect().width))}
+  if(!stacked)for(const label of labels)label.style.width=Math.ceil(labelWidth)+'px';
   for(const entry of entries){
    const value=entry.lastElementChild,label=entry.firstElementChild;
    if(!value||!label)continue;
-   const allowed=entry===converter?width:Math.max(1,width-Math.ceil(labelWidth)-size*.18-1);
+   const allowed=stacked?width:Math.max(1,width-Math.ceil(labelWidth)-size*.18-1);
    fitFullText(value,size,allowed,height/Math.max(1,lineCount));
-   if(entry===converter)fitFullText(label,size*.82,width,height/Math.max(1,lineCount));
+   if(stacked)fitFullText(label,size*.82,width,height/Math.max(1,lineCount));
   }
   area.title=entries.map(x=>x.title||x.textContent).join('\n');return
  }
