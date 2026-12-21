@@ -1407,7 +1407,7 @@ listCSS.textContent+=`@media print{#list.l-hide-export-converter [data-list-expo
 #list .l-compact-exposure-grid{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));min-width:0;min-height:0;overflow:hidden;font-size:var(--exposure-size,10px)}
 #list .l-compact-exposure-line{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;overflow:hidden}
 #list .l-compact-exposure-ink{display:flex;align-items:center;justify-content:space-evenly;flex:none;width:max-content;max-width:none;gap:.45em;font-size:inherit;font-weight:500;line-height:1.15;white-space:nowrap}
-#list .l-compact-exposure-entry{display:flex;align-items:baseline;gap:.13em;flex:none;white-space:nowrap}
+#list .l-sheet .l-cell>span[data-sheet-text="field:20"]{white-space:pre-line!important}#list .l-custom-setting-item[data-setting-id="iso"] .l-compact-text,#list .l-compact-exposure-entry .l-compact-text:last-child{white-space:pre-line!important}#list .l-compact-exposure-entry{display:flex;align-items:baseline;gap:.13em;flex:none;white-space:nowrap}
 #list .l-compact-exposure-entry .l-compact-text:first-child{color:#45646d;font-weight:600}
 @media(max-width:480px){#list .l-compact-table.l-compact-has-exposure .l-cells{grid-template-columns:minmax(0,10fr) minmax(0,12fr) minmax(0,16fr) minmax(0,31fr) minmax(0,31fr)}#list .l-compact-exposure-grid{font-size:var(--exposure-size,10px)}}
 @media print{#list .l-record:has(.l-compact-table) .l-head{display:none!important}}
@@ -1536,7 +1536,7 @@ html body #list .l-mini-choice .l-select{font-size:11px;line-height:1.15;height:
 const lIcon=(kind)=>'<svg class="l-icon" viewBox="0 0 24 24" aria-hidden="true">'+({single:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 7h8M8 11h8M8 15h8"/>',list:'<rect x="2" y="3" width="20" height="5" rx="1"/><rect x="2" y="10" width="20" height="5" rx="1"/><rect x="2" y="17" width="20" height="5" rx="1"/><path d="M9 3v5m6-5v5M9 10v5m6-5v5M9 17v5m6-5v5"/>',custom:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-3 2-3h2a3 3 0 0 0 3-3c0-5-4-8-9-8Z"/><circle cx="7" cy="10" r=".7"/><circle cx="10" cy="6" r=".7"/><circle cx="15" cy="7" r=".7"/><circle cx="18" cy="11" r=".7"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',grip:'<path d="M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1" stroke-width="4"/>'}[kind]||'')+'</svg>';
 const lCross=()=>'<svg class="l-cross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 1L99 99M99 1L1 99" stroke="#c33" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".38" fill="none"/></svg>';
 const lVal=(d,k)=>String(d[k]??'').trim()||'−';
-const lISO=d=>{const iso=lVal(d,'感度 ISO/EI'),base=lVal(d,'Base ISO');return base==='−'?iso:iso+' / Base ISO '+base};
+const lISO=d=>{const iso=lVal(d,'感度 ISO/EI'),base=lVal(d,'Base ISO');return base==='−'?iso:'Base ISO '+base+'\n'+iso};
 const displayBlank=v=>v==='−'||v==null?'':v;
 // Combine only for the transferred views; keep Sensor and Resolution as separate input/storage fields.
 function lSensorResolution(d){
