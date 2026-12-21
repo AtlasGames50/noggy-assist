@@ -1406,8 +1406,8 @@ listCSS.textContent+=`@media print{#list.l-hide-export-converter [data-list-expo
 
 #list .l-compact-exposure-grid{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));min-width:0;min-height:0;overflow:hidden;font-size:var(--exposure-size,10px)}
 #list .l-compact-exposure-line{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;overflow:hidden}
-#list .l-compact-exposure-ink{display:flex;align-items:center;justify-content:flex-start;align-items:flex-end;flex:none;width:max-content;max-width:none;gap:.45em;font-size:inherit;font-weight:500;line-height:1.15;white-space:nowrap}
-#list .l-sheet .l-cell>span[data-sheet-text="field:20"]{white-space:pre-line!important}#list .l-sheet .l-cell>span[data-sheet-text="field:20"]:is(.l-iso-stacked){line-height:1!important;align-content:center;overflow:hidden;min-height:0}#list .l-custom-setting-item[data-setting-id="iso"] .l-compact-text,#list .l-compact-exposure-entry .l-compact-text:last-child{white-space:pre-line!important}#list .l-compact-exposure-entry{display:flex;align-items:flex-end;gap:.13em;flex:none;white-space:nowrap}
+#list .l-compact-exposure-ink{display:flex;align-items:center;justify-content:flex-start;align-items:center;flex:none;width:max-content;max-width:none;gap:.45em;font-size:inherit;font-weight:500;line-height:1.15;white-space:nowrap}
+#list .l-sheet .l-cell>span[data-sheet-text="field:20"]{white-space:pre-line!important}#list .l-sheet .l-cell>span[data-sheet-text="field:20"]:is(.l-iso-stacked){line-height:1!important;align-content:center;overflow:hidden;min-height:0}#list .l-custom-setting-item[data-setting-id="iso"] .l-compact-text,#list .l-compact-exposure-entry .l-compact-text:last-child{white-space:pre-line!important}#list .l-compact-exposure-entry{display:flex;align-items:center;gap:.13em;flex:none;white-space:nowrap}
 #list .l-compact-exposure-entry .l-compact-text:first-child{color:#45646d;font-weight:600}
 @media(max-width:480px){#list .l-compact-table.l-compact-has-exposure .l-cells{grid-template-columns:minmax(0,10fr) minmax(0,12fr) minmax(0,16fr) minmax(0,31fr) minmax(0,31fr)}#list .l-compact-exposure-grid{font-size:var(--exposure-size,10px)}}
 @media print{#list .l-record:has(.l-compact-table) .l-head{display:none!important}}
@@ -1489,7 +1489,7 @@ html body #list .l-custom-table .l-compact-value .l-compact-ink,html body #list 
 /* Custom list only: shared slot geometry, stable labels and restrained gaps. */
 #list .l-custom-fit[data-custom-fit="setting"],#list .l-custom-fit[data-custom-fit="position"]{padding-inline:clamp(2px,var(--custom-pad),3px)}
 #list .l-custom-fit[data-custom-fit="setting"] .l-custom-inner.l-custom-aligned,#list .l-custom-fit[data-custom-fit="position"] .l-custom-inner.l-custom-aligned{display:grid;justify-content:start;align-items:center;align-content:center;gap:0;letter-spacing:normal}
-#list .l-custom-aligned .l-custom-setting-item,#list .l-custom-aligned .l-custom-position-block{width:max-content;max-width:none;justify-self:start;align-self:center;gap:.24em}#list .l-custom-aligned .l-custom-setting-item{align-self:end;align-items:flex-end}#list .l-custom-aligned .l-custom-setting-item[data-setting-id="iso"] .l-compact-text:last-child{line-height:1.05;text-align:left}
+#list .l-custom-aligned .l-custom-setting-item,#list .l-custom-aligned .l-custom-position-block{width:max-content;max-width:none;justify-self:start;align-self:center;gap:.24em}#list .l-custom-aligned .l-custom-setting-item{align-self:center;align-items:center}#list .l-custom-aligned .l-custom-setting-item[data-setting-id="iso"] .l-compact-text:last-child{line-height:1.05;text-align:left}
 #list .l-custom-fit[data-custom-fit="position"] .l-custom-aligned .l-custom-position-block{align-self:start;align-items:flex-start;margin-top:var(--custom-position-inset,0px);line-height:1.12}
 #list .l-custom-fit[data-custom-fit="position"] .l-custom-position-values .l-custom-shortline{align-items:flex-start;line-height:inherit}
 #list .l-custom-aligned .l-custom-setting-item:not([data-setting-id="resolution"])>.l-custom-label-ink{display:inline-block;min-width:2.2em;flex:none}
@@ -1962,7 +1962,7 @@ function fitCustomAlignedGroup(areas,kind){
   const gap=cols>1?Math.min(5,Math.max(1,size*.32)):0;
   const requiredWidth=Math.max(resolutionWidth,colWidths.reduce((a,b)=>a+b,0)+gap*(cols-1));
   // Equal vertical slots keep Kh/Tilt and Lh/Roll aligned across FIX/MOVE.
-  const requiredHeight=kind==='position'?customPositionRowMetrics(size,rowHeights,rows).requiredHeight:rowHeights.reduce((a,b)=>a+b,0);
+  const requiredHeight=kind==='position'?customPositionRowMetrics(size,rowHeights,rows).requiredHeight:Math.max(...rowHeights)*rows+2;
   return {size,split,colWidths,rowHeights,gap,requiredWidth,requiredHeight};
  }
  function candidate(split){
@@ -1991,7 +1991,7 @@ function fitCustomAlignedGroup(areas,kind){
   if(kind==='position'){inner.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';inner.style.setProperty('--custom-position-inset',customPositionRowMetrics(chosen.size,chosen.rowHeights,rows,height).inset+'px')}
   else{
    const extra=Math.max(0,height-chosen.rowHeights.reduce((a,b)=>a+b,0))/rows;
-   inner.style.gridTemplateRows=chosen.rowHeights.map(h=>(h+extra).toFixed(3)+'px').join(' ');
+   inner.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';inner.style.boxSizing='border-box';inner.style.paddingBlock='1px';
   }
   // Use the natural text widths, with the same small leading padding in every row.
   area.title=[...inner.querySelectorAll(selector)].map(x=>x.textContent).join(' / ');
