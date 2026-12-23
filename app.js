@@ -895,7 +895,7 @@ function ratioNumber(v){if(v==='N')return 1;if(!v)return NaN;let p=String(v).rep
 function ratioLabel(v){return v==='N'||v.includes('/')?v:v+'×'}
 function lightCard(n){let k=n+'比率',v=String(dval(k)),num=ratioNumber(v),delta=num>0?Math.log2(num):NaN,ds=Number.isFinite(delta)?(delta>0?'+':'')+Number(delta.toFixed(2))+'段':'',a=ratios,menu=ratioOpen===n?'<div class="d-ratio-menu" data-ratio-menu="'+esc(n)+'">'+a.map(x=>'<button type="button" data-ratio="'+esc(n)+'" data-value="'+esc(x)+'" '+(x==='N'?'data-neutral="1"':'')+' class="'+(v===x?'chosen':'')+'">'+esc(ratioLabel(x))+'</button>').join('')+'<button type="button" data-ratio="'+esc(n)+'" data-value="__manual__">手入力</button><button type="button" data-ratio="'+esc(n)+'" data-value="">未入力に戻す</button></div>':'';
 return '<div class="d-box d-light">'+dlabel(n,n,'<span class="d-stop" data-stop="'+esc(n)+'">'+esc(ds)+'</span>')+'<button type="button" class="d-ratio-button" data-ratio-open="'+esc(n)+'"><span>'+esc(v?dManualLabel(k,v):'')+'</span><span>⌄</span></button>'+menu+(manualEditing.has(k)?dManualEditor(k,'比率を入力'):'')+(extremes.includes(n)?'':'<div class="d-grid two">'+dplain(n+' K','色温度',dselect(n+' K',dataOptions['色温度 K'],x=>x+'K'))+dplain(n+' Tint','Tint')+'</div>')+'</div>'}
-function dataGroups(){let g={'色温度 K':['色温度 K','Tint'],'シャッター':['シャッター','シャッター方式'],'レンズ名':['レンズ名','レンズ種別','レンズ登録ID'],'mm数':['mm数','END mm数/Z値','mm数/Z値','mm数 mode'],'距離':['距離','END 距離','距離単位','距離 mode']};for(let k of ['Kh cm','Lh cm','Tilt °','Roll °'])g[k]=[k,'END '+k,k+' mode'];g['感度 ISO/EI']=['感度 ISO/EI','Base ISO'];g[cameraMediaKey]=[cameraMediaKey,mediaCapacityKey];for(let n of allLights)g[n]=extremes.includes(n)?[n+'比率']:[n+'比率',n+' K',n+' Tint'];return g}
+function dataGroups(){let g={'色温度 K':['色温度 K','Tint'],'シャッター':['シャッター','シャッター方式'],'レンズ名':['レンズ名','レンズ種別','レンズ登録ID','レンズ焦点距離範囲'],'mm数':['mm数','END mm数/Z値','mm数/Z値','mm数 mode'],'距離':['距離','END 距離','距離単位','距離 mode']};for(let k of ['Kh cm','Lh cm','Tilt °','Roll °'])g[k]=[k,'END '+k,k+' mode'];g['感度 ISO/EI']=['感度 ISO/EI','Base ISO'];g[cameraMediaKey]=[cameraMediaKey,mediaCapacityKey];for(let n of allLights)g[n]=extremes.includes(n)?[n+'比率']:[n+'比率',n+' K',n+' Tint'];return g}
 function migrateKeep(){let g=dataGroups();for(let [k,ks] of Object.entries(g))if(state.keep[k]===undefined&&ks.some(x=>state.keep[x]))state.keep[k]=true}
 
 const keepPresetKey='noggy.data.keep-presets.v1';
@@ -1002,14 +1002,14 @@ function selectedLens(){return lensProfiles().find(x=>x.id===dval(lensIdKey)&&x.
 function clearLensFocal(){for(const k of ['mm数','END mm数/Z値','mm数/Z値','mm数 mode']){delete state.data[k];manualFields.delete(k);manualEditing.delete(k);manualOriginal.delete(k)}}
 function selectLensProfile(x){
   clearLensFocal();manualFields.delete('レンズ名');manualEditing.delete('レンズ名');manualOriginal.delete('レンズ名');
-  state.data[lensIdKey]=x.id;state.data['レンズ名']=x.name;state.data['レンズ種別']=x.type;
+  state.data[lensIdKey]=x.id;state.data['レンズ名']=x.name;state.data['レンズ種別']=x.type;if(x.type==='Zoom')state.data['レンズ焦点距離範囲']=x.min+'-'+x.max+'mm';else delete state.data['レンズ焦点距離範囲'];
   state.data['mm数/Z値']='mm数';state.data['mm数 mode']='FIX';
   if(x.type==='単玉')state.data['mm数']=String(x.min);
   const aperture=Number(String(dval('絞り T/F')).replace(/^[TF]/i,''));if(positiveFocal(x.openAperture)&&aperture>0&&aperture<Number(x.openAperture)){delete state.data['絞り T/F'];manualFields.delete('絞り T/F');manualEditing.delete('絞り T/F');manualOriginal.delete('絞り T/F');clearMeasurements()}
 }
 function selectLegacyLens(name){
   if(dval(lensIdKey)||String(dval('レンズ名'))!==name){clearLensFocal();delete state.data['レンズ種別']}
-  delete state.data[lensIdKey];state.data['レンズ名']=name;
+  delete state.data[lensIdKey];delete state.data['レンズ焦点距離範囲'];state.data['レンズ名']=name;
   manualFields.delete('レンズ名');manualEditing.delete('レンズ名');manualOriginal.delete('レンズ名');
 }
 function lensSelect(){
@@ -1025,7 +1025,7 @@ function lensRegistrationMarkup(){
 }
 function syncRegisteredLens(){
   const x=selectedLens();if(!x)return;
-  state.data['レンズ種別']=x.type;
+  state.data['レンズ種別']=x.type;if(x.type==='Zoom')state.data['レンズ焦点距離範囲']=x.min+'-'+x.max+'mm';else delete state.data['レンズ焦点距離範囲'];
   if(x.type==='単玉'){state.data['mm数']=String(x.min);state.data['mm数/Z値']='mm数';state.data['mm数 mode']='FIX';delete state.data['END mm数/Z値'];manualFields.delete('mm数');manualFields.delete('END mm数/Z値')}
 }
 const workChoices=[['固定',['FIX']],['移動',['トラックイン','トラックバック','右ドリー','左ドリー']],['高さ',['クレーンアップ','クレーンダウン']],['首振り',['パンライト','パンレフト','チルトアップ','チルトダウン']],['追従',['追っかけ','引っ張り','並走']],['レンズ',['ズームイン','ズームアウト','ドリーズーム']]];
@@ -1669,8 +1669,9 @@ function customLensDisplayName(fullName,focal,type,move){
  const name=fullName.replace(/(^|[^0-9０-９.．])([0-9０-９]+(?:[.．][0-9０-９]+)?)\s*[mｍＭM]{2}(?![a-zA-Z])/g,(all,prefix,num)=>Number(norm(num))===target?prefix:all).replace(/\s{2,}/g,' ').replace(/^[\s/|・:]+|[\s/|・:]+$/g,'').trim();
  return name;
 }
+function listLensFullName(d){const name=customBlank(lVal(d,'レンズ名'));if(!name)return name;const p=lensProfiles().find(x=>x.id===d[lensIdKey]&&x.name===name);const range=d['レンズ焦点距離範囲']||(p?.type==='Zoom'?p.min+'-'+p.max+'mm':'');return range&&!/\d+(?:\.\d+)?\s*[-–—~〜～−]\s*\d+(?:\.\d+)?\s*mm/i.test(name.normalize('NFKC'))?name+' '+range:name}
 function customLensValues(d){
- const fullName=customBlank(lVal(d,'レンズ名')),m=customMotion(d,'mm数','mm');
+ const fullName=listLensFullName(d),m=customMotion(d,'mm数','mm');
  const name=customLensDisplayName(fullName,m.start,d['レンズ種別'],m.move);
  return {name,fullName,start:m.start,end:m.end,move:m.move}
 }
@@ -2885,7 +2886,7 @@ function nativeTextPrompt(title,value='',multiline=false){
     const dialog=document.createElement('dialog');dialog.dataset.noggyTextDialog='1';
     dialog.style.cssText='width:min(92vw,480px);max-width:100%;max-height:85dvh;padding:16px;border:1px solid #9dbdbf;border-radius:12px;background:#f5f9fa;color:#17343e;box-sizing:border-box;overflow:auto';
     const heading=document.createElement('h3');heading.textContent=title;heading.style.margin='0 0 10px';
-    const input=document.createElement(multiline?'textarea':'input');input.lang='ja';input.inputMode=window.NoggyFlick?'none':'text';input.dataset.noggyJapanese='1';if(window.NoggyFlick){input.readOnly=true;input.dataset.noggyIdle='1'}else input.autofocus=true;input.value=value??'';input.setAttribute('aria-label',title);
+    const input=document.createElement(multiline?'textarea':'input');input.lang='ja';input.inputMode=window.NoggyFlick&&!window.NoggyFlick.nativeMode?.()?'none':'text';input.dataset.noggyJapanese='1';if(window.NoggyFlick&&!window.NoggyFlick.nativeMode?.()){input.readOnly=true;input.dataset.noggyIdle='1'}else input.autofocus=true;input.value=value??'';input.setAttribute('aria-label',title);
     if(multiline)input.rows=4;else input.type='text';
     input.style.cssText='display:block;width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid #9dbdbf;border-radius:7px;background:white;color:#17343e;touch-action:manipulation';
     const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin-top:12px';
@@ -2934,7 +2935,7 @@ function overviewSensorLabel(d){
 function overviewDataRows(d){
  const clean=v=>{const t=String(v??'').trim();return !t||/^[-−–—]+$/.test(t)?'':t},val=k=>clean(d[k]),show=v=>clean(v)||'-';
  const start=clean(lPosVal(d,'mm数','mm')),end=clean(lPosVal(d,'mm数','mm',true)),zoom=d['レンズ種別']==='Zoom'||(d['レンズ種別']!=='単玉'&&(d['mm数/Z値']==='Z値'||d['mm数 mode']==='MOVE'||!!end));
- const name=customLensDisplayName(val('レンズ名'),start,zoom?'Zoom':'単玉',zoom),focal=zoom?'S '+show(start)+' / E '+show(end):start;
+ const name=customLensDisplayName(listLensFullName(d),start,zoom?'Zoom':'単玉',zoom),focal=zoom?'S '+show(start)+' / E '+show(end):start;
  const wb=clean(lUnit(lVal(d,'色温度 K'),'K')),tint=val('Tint'),signed=tint&&tint!=='+'&&tint!=='-'?signedNotation(tint):'';
  const rows=[['sensor',show(overviewSensorLabel(d))],['FPS',show(val('FPS'))],['ISO',show(val('感度 ISO/EI'))],['shutter',show(lShutter(d))],['WB',(wb+signed)||'-'],['Lens',[name,focal].filter(Boolean).join(' ')||'-'],['絞り',show(lAperture(d))],['内蔵ND',listND(d,true)]];
  for(const [label,k] of [['Filter①','フィルター 1'],['Filter②','フィルター 2'],['Filter③','フィルター 3'],['Converter','コンバーター']])if(val(k))rows.push([label,val(k)]);
@@ -4074,7 +4075,7 @@ async function mountFileDocument(f,host,blob,seq){let pdf=null,docPage=f.page||1
 let fileViewportObserver=null,managerPreviewObserver=null,previewTail=Promise.resolve(),previewEpoch=0;
 let scrollFrame=0,momentumFrame=0,scrollSettleTimer=0,textGuide=null,textGuideTimer=0,noteTextPending=false;
 function noteTextPrompt(){
- if(!window.NoggyFlick?.open)return nativeTextPrompt('追加するテキスト','',true);
+ if(!window.NoggyFlick?.open||window.NoggyFlick.nativeMode?.())return nativeTextPrompt('追加するテキスト','',true);
  return new Promise(resolve=>{
   const target=document.createElement('textarea');target.hidden=true;target.tabIndex=-1;target.lang='ja';target.readOnly=true;target.inputMode='none';target.dataset.noggyJapanese='1';target.dataset.noggyIdle='1';target.setAttribute('aria-label','追加するテキスト');
   let done=false;const finish=value=>{if(done)return;done=true;target.remove();resolve(value)};
