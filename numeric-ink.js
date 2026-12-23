@@ -455,7 +455,9 @@ function textControl(el){
 }
 function textTarget(el){const direct=el?.closest?.('input,textarea,[contenteditable="true"],[contenteditable="plaintext-only"]');if(textControl(direct))return direct;const control=el?.closest?.('label')?.control;return textControl(control)?control:null}
 function nativeJapaneseText(el){return textControl(el)&&el.matches('input,textarea')&&!eligible(el)}
-function prepareCustomText(el){el.dataset.noggyJapanese='1';el.dataset.noggyIdle='1';delete el.dataset.noggyNative;el.readOnly=true;el.lang='ja';el.inputMode='none'}
+function nativeMode(){return !!window.NoggyFlick?.nativeMode?.()}
+function restoreNativeText(el){if(el.dataset.noggyIdle==='1'){el.readOnly=false;delete el.dataset.noggyIdle;}if(el.inputMode==='none')el.inputMode='text';}
+function prepareCustomText(el){if(nativeMode()){restoreNativeText(el);return}el.dataset.noggyJapanese='1';el.dataset.noggyIdle='1';delete el.dataset.noggyNative;el.readOnly=true;el.lang='ja';el.inputMode='none'}
 function configureText(el){if(!textControl(el))return;el.lang='ja';if(nativeJapaneseText(el)&&window.NoggyFlick){prepareCustomText(el);return}if(el.isContentEditable)el.setAttribute('inputmode','none')}
 function idleInput(el){
   if(!el?.matches?.('input,textarea')||el.disabled||el.readOnly&&el.dataset.noggyIdle!=='1')return;
@@ -468,12 +470,13 @@ let textBlurAt=-Infinity;const inputTaps=new Map(),blockedDrawing=new Set(),cont
 function textEditing(){const el=document.activeElement;return !!window.NoggyFlick?.isOpen()||(textControl(el)&&!el.readOnly)||!!document.querySelector('dialog[data-noggy-text-dialog][open]')}
 function drawingLocked(){return textEditing()||performance.now()-textBlurAt<350}
 let explicitTextFocus=null,lastTextTap=null;
-function focusText(el,explicit=false){if(!textControl(el)||!el.isConnected)return false;if(nativeJapaneseText(el)){prepareCustomText(el);return !!window.NoggyFlick?.open(el)}return false}
+function focusText(el,explicit=false){if(!textControl(el)||!el.isConnected)return false;if(nativeJapaneseText(el)){prepareCustomText(el);if(nativeMode()){el.focus();return true}return !!window.NoggyFlick?.open(el)}return false}
 window.NoggyTextInput={isTextControl:textControl,isTextEditing:textEditing,drawingLocked,focus:focusText};
 configureTextTree(document.documentElement);
+window.addEventListener('noggy-keyboard-mode',()=>configureTextTree(document.documentElement));
 const textObserver=new MutationObserver(records=>{for(const rec of records)for(const node of rec.addedNodes)configureTextTree(node)});
 textObserver.observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener('focusin',e=>{const el=e.target;if(nativeJapaneseText(el)){prepareCustomText(el);if(!window.NoggyFlick?.isOpen()){el.blur();if(![...inputTaps.values()].some(t=>t.el===el)&&!contacts.size)focusText(el)}}},true);
+document.addEventListener('focusin',e=>{const el=e.target;if(nativeJapaneseText(el)){prepareCustomText(el);if(nativeMode())return;if(!window.NoggyFlick?.isOpen()){el.blur();if(![...inputTaps.values()].some(t=>t.el===el)&&!contacts.size)focusText(el)}}},true);
 document.addEventListener('focusout',e=>{if(textControl(e.target)){textBlurAt=performance.now();if(nativeJapaneseText(e.target))prepareCustomText(e.target)}},true);
 // Do not open any handwriting panel or native text keyboard on pointerdown.
 // A short, single-contact tap is confirmed only at pointerup. Native scrolling
@@ -499,7 +502,7 @@ document.addEventListener('pointerdown',e=>{
   if(candidate){
     const {el,kind}=candidate;
     if(kind==='text'){
-      configureText(el);
+      configureText(el);if(nativeMode()&&nativeJapaneseText(el))return;
       if(document.activeElement===el&&!el.readOnly)return;
       if(!touchInputGate&&e.pointerType!=='pen'&&!(nativeJapaneseText(el)&&window.NoggyFlick))return;
     }
@@ -563,9 +566,9 @@ document.addEventListener('click',e=>{
     const confirmed=recent&&lastTextTap.valid;
     if(nativeJapaneseText(el)){
       if(recent&&!confirmed&&!keyboard){e.preventDefault();e.stopImmediatePropagation();lastTextTap=null;return}
-      if(keyboard||confirmed||document.activeElement===el){if(window.NoggyFlick)e.preventDefault();focusText(el);lastTextTap=null;return}
+      if(keyboard||confirmed||document.activeElement===el){if(window.NoggyFlick&&!nativeMode())e.preventDefault();focusText(el);lastTextTap=null;return}
       // A direct native click with no tracked gesture can still open the custom editor.
-      if(window.NoggyFlick&&!recent){e.preventDefault();focusText(el)}
+      if(window.NoggyFlick&&!nativeMode()&&!recent){e.preventDefault();focusText(el)}
       return;
     }
     if(keyboard||confirmed){focusText(el);lastTextTap=null}
